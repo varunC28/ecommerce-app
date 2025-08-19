@@ -17,6 +17,8 @@ function SignUpPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [logged, setLogged] = useState(0);
   const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const navigate = useNavigate();
   const ecommerceurl = apiConfig.apiBaseUrl + "/auth";
 
@@ -69,7 +71,14 @@ function SignUpPage() {
     if (!validateForm()) {
       return;
     }
+    
+    setIsLoading(true);
+    
     try {
+      // Create AbortController for timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
       const response = await fetch(ecommerceurl + "/signup", {
         method: "POST",
         headers: {
@@ -83,15 +92,41 @@ function SignUpPage() {
           contactNumber: formData.contact,
           role: isAdmin ? ["admin"] : ["USER"],
         }),
+        signal: controller.signal
       });
+
+      clearTimeout(timeoutId);
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Signup failed");
       }
       const data = await response.json();
       setLogged(1);
+      // Reset retry count on successful signup
+      setRetryCount(0);
     } catch (error) {
-      alert(error.message || "Failed to sign up, please try again");
+      setIsLoading(false);
+      
+      if (error.name === 'AbortError') {
+        // Timeout error
+        const shouldRetry = retryCount < 2 && confirm(
+          `Signup request timed out. This might be due to slow server response. Would you like to retry? (Attempt ${retryCount + 1}/3)`
+        );
+        
+        if (shouldRetry) {
+          setRetryCount(prev => prev + 1);
+          setTimeout(() => handleSignUp(), 1000); // Retry after 1 second
+          return;
+        } else {
+          alert("Signup failed due to timeout. Please check your internet connection and try again later.");
+        }
+      } else {
+        // Other errors
+        alert(error.message || "Failed to sign up, please try again");
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -116,6 +151,7 @@ function SignUpPage() {
             required
             value={formData.fname}
             onChange={handleChange}
+            disabled={isLoading}
           />
           {errors.fname && <div className="error-message">{errors.fname}</div>}
           <input
@@ -126,6 +162,7 @@ function SignUpPage() {
             required
             value={formData.lname}
             onChange={handleChange}
+            disabled={isLoading}
           />
           {errors.lname && <div className="error-message">{errors.lname}</div>}
           <input
@@ -136,6 +173,7 @@ function SignUpPage() {
             required
             value={formData.email}
             onChange={handleChange}
+            disabled={isLoading}
           />
           {errors.email && <div className="error-message">{errors.email}</div>}
           <input
@@ -146,6 +184,7 @@ function SignUpPage() {
             required
             value={formData.pwd}
             onChange={handleChange}
+            disabled={isLoading}
           />
           {errors.pwd && <div className="error-message">{errors.pwd}</div>}
           <input
@@ -156,6 +195,7 @@ function SignUpPage() {
             value={formData.conpwd}
             onChange={handleChange}
             required
+            disabled={isLoading}
           />
           {errors.conpwd && <div className="error-message">{errors.conpwd}</div>}
           <input
@@ -166,15 +206,34 @@ function SignUpPage() {
             value={formData.contact}
             onChange={handleChange}
             required
+            disabled={isLoading}
           />
           {errors.contact && <div className="error-message">{errors.contact}</div>}
 
           {/* Removed admin checkbox and label */}
 
-          <button type="button" onClick={handleSignUp}>
-            SIGN UP
+          <button 
+            type="button" 
+            onClick={handleSignUp}
+            disabled={isLoading}
+            style={{ 
+              opacity: isLoading ? 0.7 : 1,
+              cursor: isLoading ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {isLoading ? "SIGNING UP..." : "SIGN UP"}
           </button>
-          <Link to="/login" id="login-link">
+          {isLoading && (
+            <div style={{ 
+              fontSize: '12px', 
+              color: '#666', 
+              marginTop: '10px',
+              textAlign: 'center' 
+            }}>
+              Please wait, this may take a few seconds...
+            </div>
+          )}
+          <Link to="/login" id="login-link" style={{ pointerEvents: isLoading ? 'none' : 'auto' }}>
             Already have an account? Sign in
           </Link>
         </div>
