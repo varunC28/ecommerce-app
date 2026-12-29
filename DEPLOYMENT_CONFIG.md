@@ -4,7 +4,7 @@
 
 ### Backend Environment Variables
 ```
-MONGODB_DATABASE_URL=mongodb+srv://ecommerce-user:hevhor-6pizbo-boqjaD@ecommerceapp.nyp4w7x.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
+MONGODB_DATABASE_URL=mongodb+srv://<username>:<password>@<cluster-address>/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
 JAVA_VERSION=11
 PORT=8080
 ```
@@ -39,7 +39,7 @@ git push -u origin main
    - **Plan**: `Free`
 
 6. Add Environment Variables:
-   - `MONGODB_DATABASE_URL`: `mongodb+srv://ecommerce-user:hevhor-6pizbo-boqjaD@ecommerceapp.nyp4w7x.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp`
+   - `MONGODB_DATABASE_URL`: `mongodb+srv://<username>:<password>@<cluster-address>/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp`
    - `JAVA_VERSION`: `11`
    - `PORT`: `8080`
 

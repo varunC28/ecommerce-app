@@ -58,7 +58,7 @@ Create a `.env` file in the backend directory:
 ```bash
 MONGODB_DATABASE_URL=mongodb://localhost:27017/ecommerce
 # OR for MongoDB Atlas:
-MONGODB_DATABASE_URL=mongodb+srv://ecommerce-user:hevhor-6pizbo-boqjaD@ecommerceapp.nyp4w7x.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
+MONGODB_DATABASE_URL=mongodb+srv://<username>:<password>@<cluster-address>/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
 ```
 
 ### 4. Run Backend Application
@@ -185,7 +185,7 @@ curl -X POST http://localhost:8080/api/auth/signin \
 
 ### Environment Variables for Production:
 ```
-MONGODB_DATABASE_URL=mongodb+srv://ecommerce-user:hevhor-6pizbo-boqjaD@ecommerceapp.nyp4w7x.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
+MONGODB_DATABASE_URL=mongodb+srv://<username>:<password>@<cluster-address>/ecommerce?retryWrites=true&w=majority&appName=EcommerceApp
 REACT_APP_API_BASE_URL=https://ecommerce-app-c5dr.onrender.com/api
 REACT_APP_BACKEND_URL=https://ecommerce-app-c5dr.onrender.com
 ```
